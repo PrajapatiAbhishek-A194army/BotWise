@@ -1,0 +1,375 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// -----------------------------------------------------
+// ENUMS
+// -----------------------------------------------------
+
+enum RegistrationStatus {
+  PENDING  @map("Pending")
+  APPROVED @map("Approved")
+  REJECTED @map("Rejected")
+}
+
+enum CompanyStatus {
+  ACTIVE    @map("Active")
+  INACTIVE  @map("Inactive")
+  SUSPENDED @map("Suspended")
+}
+
+enum UserRole {
+  SUPER_ADMIN   @map("Super Admin")
+  COMPANY_ADMIN @map("Company Admin")
+  EMPLOYEE      @map("Employee")
+}
+
+enum UserStatus {
+  ACTIVE    @map("Active")
+  INACTIVE  @map("Inactive")
+  SUSPENDED @map("Suspended")
+}
+
+enum PlanVisibility {
+  SHOW @map("Show")
+  HIDE @map("Hide")
+}
+
+enum PurchaseStatus {
+  ACTIVE    @map("Active")
+  EXPIRED   @map("Expired")
+  CANCELLED @map("Cancelled")
+  SUSPENDED @map("Suspended")
+}
+
+enum PaymentStatus {
+  PENDING    @map("Pending")
+  SUCCESSFUL @map("Successful")
+  FAILED     @map("Failed")
+}
+
+enum PaymentMethod {
+  UPI  @map("UPI")
+  CASH @map("Cash")
+  CARD @map("Card")
+}
+
+enum ChatbotStatus {
+  ACTIVE   @map("Active")
+  INACTIVE @map("Inactive")
+  TESTING  @map("Testing")
+}
+
+enum DocumentType {
+  FILE    @map("File")
+  Q_AND_A @map("Q&A")
+  TEXT    @map("Text")
+}
+
+enum DocumentStatus {
+  ACTIVE   @map("Active")
+  INACTIVE @map("Inactive")
+}
+
+enum FileProcessingStatus {
+  PROCESSING @map("Processing")
+  PROCESSED  @map("Processed")
+  FAILED     @map("Failed")
+}
+
+enum FeedbackReceiverType {
+  CHATBOT  @map("Chatbot")
+  EMPLOYEE @map("Employee")
+}
+
+enum SenderType {
+  CUSTOMER @map("Customer")
+  CHATBOT  @map("Chatbot")
+  EMPLOYEE @map("Employee")
+}
+
+enum UnansweredQuestionStatus {
+  OPEN     @map("Open")
+  ASSIGNED @map("Assigned")
+  RESOLVED @map("Resolved")
+}
+
+// -----------------------------------------------------
+// 1. COMPANY TABLE
+// -----------------------------------------------------
+
+model Company {
+  companyId          BigInt             @id @map("company_id") @db.BigInt
+  companyName        String             @map("company_name") @db.VarChar(100)
+  address            String             @db.VarChar(200)
+  website            String?            @db.VarChar(150)
+  contactEmail       String             @map("contact_email") @db.VarChar(254)
+  contactPhone       String?            @map("contact_phone") @db.VarChar(15)
+  registrationStatus RegistrationStatus @map("registration_status")
+  registrationRemark String?            @map("registration_remark") @db.Text
+  status             CompanyStatus
+  createdOn          DateTime           @map("created_on") @db.Timestamp(6)
+  updatedOn          DateTime           @map("updated_on") @db.Timestamp(6)
+
+  users                 UserAccount[]
+  subscriptionPurchases SubscriptionPurchase[]
+  chatbots              Chatbot[]
+
+  @@map("company_tbl")
+}
+
+// -----------------------------------------------------
+// 2. USER ACCOUNT TABLE
+// -----------------------------------------------------
+
+model UserAccount {
+  userAccountId BigInt     @id @map("user_account_id") @db.BigInt
+  companyId     BigInt?    @map("company_id") @db.BigInt
+  fullName      String     @map("full_name") @db.VarChar(100)
+  email         String?    @unique @db.VarChar(254)
+  password      String     @db.VarChar(255)
+  role          UserRole
+  status        UserStatus
+  createdOn     DateTime   @map("created_on") @db.Timestamp(6)
+  updatedOn     DateTime   @map("updated_on") @db.Timestamp(6)
+
+  company           Company?              @relation(fields: [companyId], references: [companyId])
+  sentMessages      ConversationMessage[] @relation("EmployeeMessages")
+  assignedQuestions UnansweredQuestion[]  @relation("AssignedEmployee")
+
+  @@map("user_account_tbl")
+}
+
+// -----------------------------------------------------
+// 3. SUBSCRIPTION MASTER TABLE
+// -----------------------------------------------------
+
+model SubscriptionMaster {
+  subscriptionId BigInt         @id @map("subscription_id") @db.BigInt
+  planName       String         @map("plan_name") @db.VarChar(50)
+  price          Decimal        @db.Decimal(10, 2)
+  duration       Int
+  description    String         @db.Text
+  visibility     PlanVisibility
+  createdOn      DateTime       @map("created_on") @db.Timestamp(6)
+
+  purchases SubscriptionPurchase[]
+
+  @@map("subscription_master_tbl")
+}
+
+// -----------------------------------------------------
+// 4. SUBSCRIPTION PURCHASE TABLE
+// -----------------------------------------------------
+
+model SubscriptionPurchase {
+  subscriptionPurchaseId BigInt         @id @map("subscription_purchase_id") @db.BigInt
+  subscriptionId         BigInt         @map("subscription_id") @db.BigInt
+  companyId              BigInt         @map("company_id") @db.BigInt
+  startDate              DateTime       @map("start_date") @db.Date
+  endDate                DateTime       @map("end_date") @db.Date
+  status                 PurchaseStatus
+  createdOn              DateTime       @map("created_on") @db.Timestamp(6)
+
+  subscription SubscriptionMaster @relation(fields: [subscriptionId], references: [subscriptionId])
+  company      Company            @relation(fields: [companyId], references: [companyId])
+  payment      Payment?
+
+  @@map("subscription_purchase_tbl")
+}
+
+// -----------------------------------------------------
+// 5. PAYMENT TABLE
+// -----------------------------------------------------
+
+model Payment {
+  paymentId              BigInt        @id @map("payment_id") @db.BigInt
+  subscriptionPurchaseId BigInt        @unique @map("subscription_purchase_id") @db.BigInt
+  amount                 Decimal       @db.Decimal(10, 2)
+  transactionReference   String?       @unique @map("transaction_reference") @db.VarChar(80)
+  paymentDate            DateTime      @map("payment_date") @db.Timestamp(6)
+  status                 PaymentStatus
+  transactionMethod      PaymentMethod @map("transaction_method")
+  remark                 String?       @db.VarChar(200)
+
+  subscriptionPurchase SubscriptionPurchase @relation(fields: [subscriptionPurchaseId], references: [subscriptionPurchaseId])
+
+  @@map("payment_tbl")
+}
+
+// -----------------------------------------------------
+// 6. CHATBOT MASTER TABLE
+// -----------------------------------------------------
+
+model Chatbot {
+  chatbotId       BigInt        @id @map("chatbot_id") @db.BigInt
+  companyId       BigInt        @map("company_id") @db.BigInt
+  customizeName   String        @map("customize_name") @db.VarChar(50)
+  description     String?       @db.Text
+  welcomeMessage  String?       @map("welcome_message") @db.VarChar(300)
+  fallbackMessage String?       @map("fallback_message") @db.VarChar(300)
+  websiteDomain   String?       @map("website_domain") @db.VarChar(100)
+  status          ChatbotStatus
+  createdOn       DateTime      @map("created_on") @db.Timestamp(6)
+  updatedOn       DateTime      @map("updated_on") @db.Timestamp(6)
+
+  company       Company        @relation(fields: [companyId], references: [companyId])
+  documents     Document[]
+  conversations Conversation[]
+
+  @@map("chatbot_master_tbl")
+}
+
+// -----------------------------------------------------
+// 7. DOCUMENT MASTER TABLE
+// -----------------------------------------------------
+
+model Document {
+  documentId   BigInt                 @id @map("document_id") @db.BigInt
+  chatbotId    BigInt                 @map("chatbot_id") @db.BigInt
+  documentType DocumentType           @map("document_type")
+  title        String                 @db.VarChar(100)
+  embedding    Unsupported("vector")?
+  status       DocumentStatus
+  createdOn    DateTime               @map("created_on") @db.Timestamp(6)
+  updatedOn    DateTime               @map("updated_on") @db.Timestamp(6)
+
+  chatbot Chatbot       @relation(fields: [chatbotId], references: [chatbotId])
+  file    DocumentFile?
+  qa      DocumentQA?
+  text    DocumentText?
+
+  @@map("document_master_tbl")
+}
+
+// -----------------------------------------------------
+// 8. DOCUMENT FILE TABLE
+// -----------------------------------------------------
+
+model DocumentFile {
+  documentId       BigInt               @id @map("document_id") @db.BigInt
+  sourcePath       String               @map("source_path") @db.VarChar(200)
+  fileName         String               @map("file_name") @db.VarChar(100)
+  fileType         String               @map("file_type") @db.VarChar(20)
+  fileSize         BigInt               @map("file_size") @db.BigInt
+  processingStatus FileProcessingStatus @map("processing_status")
+
+  document Document @relation(fields: [documentId], references: [documentId])
+
+  @@map("document_file_tbl")
+}
+
+// -----------------------------------------------------
+// 9. DOCUMENT Q&A TABLE
+// -----------------------------------------------------
+
+model DocumentQA {
+  documentId BigInt @id @map("document_id") @db.BigInt
+  question   String @db.Text
+  answer     String @db.Text
+
+  document Document @relation(fields: [documentId], references: [documentId])
+
+  @@map("document_qa_tbl")
+}
+
+// -----------------------------------------------------
+// 10. DOCUMENT TEXT TABLE
+// -----------------------------------------------------
+
+model DocumentText {
+  documentId BigInt @id @map("document_id") @db.BigInt
+  content    String @db.Text
+
+  document Document @relation(fields: [documentId], references: [documentId])
+
+  @@map("document_text_tbl")
+}
+
+// -----------------------------------------------------
+// 11. FEEDBACK TABLE
+// -----------------------------------------------------
+
+model Feedback {
+  feedbackId   BigInt               @id @map("feedback_id") @db.BigInt
+  receiverType FeedbackReceiverType @map("receiver_type")
+  receiverId   BigInt               @map("receiver_id") @db.BigInt
+  messageId    BigInt?              @unique @map("message_id") @db.BigInt
+  rating       Int                  @db.SmallInt
+  feedbackTags String?              @map("feedback_tags") @db.VarChar(100)
+  createdOn    DateTime             @map("created_on") @db.Timestamp(6)
+
+  message ConversationMessage? @relation(fields: [messageId], references: [messageId])
+
+  @@map("feedback_tbl")
+}
+
+// -----------------------------------------------------
+// 12. CONVERSATION MASTER TABLE
+// -----------------------------------------------------
+
+model Conversation {
+  conversationId BigInt   @id @map("conversation_id") @db.BigInt
+  chatbotId      BigInt   @map("chatbot_id") @db.BigInt
+  sessionId      String?  @unique @map("session_id") @db.VarChar(50)
+  createdOn      DateTime @map("created_on") @db.Timestamp(6)
+  updatedOn      DateTime @map("updated_on") @db.Timestamp(6)
+
+  chatbot  Chatbot               @relation(fields: [chatbotId], references: [chatbotId])
+  messages ConversationMessage[]
+
+  @@map("conversation_master_tbl")
+}
+
+// -----------------------------------------------------
+// 13. CONVERSATION MESSAGE TABLE
+// -----------------------------------------------------
+
+model ConversationMessage {
+  messageId           BigInt     @id @map("message_id") @db.BigInt
+  conversationId      BigInt     @map("conversation_id") @db.BigInt
+  senderType          SenderType @map("sender_type")
+  senderUserAccountId BigInt?    @map("sender_user_account_id") @db.BigInt
+  message             String     @db.Text
+  createdOn           DateTime   @map("created_on") @db.Timestamp(6)
+
+  conversation Conversation @relation(fields: [conversationId], references: [conversationId])
+
+  senderUserAccount UserAccount? @relation("EmployeeMessages", fields: [senderUserAccountId], references: [userAccountId])
+
+  feedback Feedback?
+
+  unansweredQuestion UnansweredQuestion? @relation("QuestionMessage")
+
+  unansweredResponses UnansweredQuestion[] @relation("ResponseMessage")
+
+  @@map("conversation_message_tbl")
+}
+
+// -----------------------------------------------------
+// 14. UNANSWERED QUESTION TABLE
+// -----------------------------------------------------
+
+model UnansweredQuestion {
+  unansweredQuestionId BigInt                   @id @map("unanswered_question_id") @db.BigInt
+  messageId            BigInt                   @unique @map("message_id") @db.BigInt
+  employeeId           BigInt?                  @map("employee_id") @db.BigInt
+  responseMessageId    BigInt?                  @map("response_message_id") @db.BigInt
+  status               UnansweredQuestionStatus
+  resolvedAt           DateTime?                @map("resolved_at") @db.Timestamp(6)
+  createdOn            DateTime                 @map("created_on") @db.Timestamp(6)
+  updatedOn            DateTime                 @map("updated_on") @db.Timestamp(6)
+
+  message ConversationMessage @relation("QuestionMessage", fields: [messageId], references: [messageId])
+
+  employee UserAccount? @relation("AssignedEmployee", fields: [employeeId], references: [userAccountId])
+
+  responseMessage ConversationMessage? @relation("ResponseMessage", fields: [responseMessageId], references: [messageId])
+
+  @@map("unanswered_question_tbl")
+}
