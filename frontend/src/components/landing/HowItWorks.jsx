@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
-import { gsap, useGSAP } from "../animations/gsapConfig";
+import { gsap, useGSAP } from "../../animations/gsapConfig";
 
 import {
   fadeUp,
   staggerContainer,
   cardReveal,
-} from "../animations/animationConfig";
+} from "../../animations/animationConfig";
 
 const colors = {
   green: "#3ECF8E",

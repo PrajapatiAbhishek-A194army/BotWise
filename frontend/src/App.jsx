@@ -9,15 +9,13 @@ import Dashboard from "./pages/Dashboard";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import useAuthStore from "./store/authStore";
-
 import GuestRoute from "./components/GuestRoute";
+
 function App() {
   const initializeAuth = useAuthStore((state) => state.initializeAuth);
-
   const initializationStarted = useRef(false);
 
   useEffect(() => {
-    // Avoid duplicate initialization in React StrictMode.
     if (!initializationStarted.current) {
       initializationStarted.current = true;
       initializeAuth();

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 
-import { gsap, useGSAP } from "../animations/gsapConfig";
+import { gsap, useGSAP } from "../../animations/gsapConfig";
 
-import { fadeUp, staggerContainer } from "../animations/animationConfig";
+import { fadeUp, staggerContainer } from "../../animations/animationConfig";
 
 const plans = [
   {

@@ -1,11 +1,13 @@
-import Header from "../components/Header";
-import Hero from "../sections/Hero";
-import HowItWorks from "../sections/HowItWorks";
-import Features from "../sections/Features";
+import Header from "../components/landing/Header";
+
+import Hero from "../components/landing/Hero";
+import HowItWorks from "../components/landing/HowItWorks";
+import Features from "../components/landing/Features";
+import Pricing from "../components/landing/Pricing";
+import Testimonials from "../components/landing/Testinomials";
+import Footer from "../components/landing/Footer";
+
 import SmoothScroll from "../animations/SmoothScroll";
-import Pricing from "../sections/Pricing";
-import Testimonials from "../sections/Testinomials";
-import Footer from "../sections/Footer";
 function HomePage() {
   return (
     <main
@@ -27,4 +29,4 @@ function HomePage() {
     </main>
   );
 }
-export default HomePage
+export default HomePage;

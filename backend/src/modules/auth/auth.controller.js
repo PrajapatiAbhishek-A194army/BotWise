@@ -24,16 +24,24 @@ export const loginController = async (req, res, next) => {
       data: safeResult,
     });
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 
 export const getCurrentUserController = (req, res) => {
+  const user = {
+    userAccountId: req.user.userAccountId,
+    fullName: req.user.fullName,
+    email: req.user.email,
+    role: req.user.role,
+  };
+
   return res.status(200).json({
     success: true,
     message: "Authentication successful.",
     data: {
-      user: req.user,
+      user,
+      company: req.user.company,
     },
   });
 };

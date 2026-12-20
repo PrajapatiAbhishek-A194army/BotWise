@@ -3,7 +3,6 @@ import { create } from "zustand";
 import api from "../services/api";
 
 const useAuthStore = create((set) => ({
-  // Authentication information
   user: null,
   company: null,
 
@@ -14,7 +13,7 @@ const useAuthStore = create((set) => ({
   authError: null,
   loginResult: null,
 
-  // Login action
+  // Login with company admin, employee, or super admin credentials.
   login: async (credentials) => {
     set({
       isLoading: true,
@@ -23,14 +22,10 @@ const useAuthStore = create((set) => ({
     });
 
     try {
-      const response = await api.post(
-        "/auth/login",
-        credentials
-      );
-
+      const response = await api.post("/auth/login", credentials);
       const data = response.data.data;
 
-      // Handle pending and rejected registrations.
+      // Pending or rejected registrations do not receive an authenticated session.
       if (data.loginStatus !== "APPROVED") {
         set({
           user: null,
@@ -49,13 +44,12 @@ const useAuthStore = create((set) => ({
         };
       }
 
-      // Super Admin uses "admin".
-      // Company users use "user".
       const user = data.admin || data.user;
+      const company = data.company || null;
 
       set({
         user,
-        company: data.company || null,
+        company,
         authStatus: "authenticated",
         isInitialized: true,
         isLoading: false,
@@ -69,7 +63,6 @@ const useAuthStore = create((set) => ({
         message: data.message,
         user,
       };
-
     } catch (error) {
       const message =
         error.response?.data?.message ||
@@ -91,22 +84,27 @@ const useAuthStore = create((set) => ({
     }
   },
 
-  // Restore authentication after browser refresh.
+  // Restore the existing session using the HttpOnly authentication cookie.
   initializeAuth: async () => {
-    set({ isLoading: true, authError: null });
+    set({
+      authStatus: "checking",
+      isLoading: true,
+      authError: null,
+    });
 
     try {
       const response = await api.get("/auth/me");
-      const user = response.data.data.user;
+
+      const data = response.data.data;
 
       set({
-        user,
-        company: null,
+        user: data.user,
+        company: data.company || null,
         authStatus: "authenticated",
         isInitialized: true,
         isLoading: false,
+        authError: null,
       });
-
     } catch (error) {
       if (
         error.response?.status === 401 ||
@@ -127,13 +125,13 @@ const useAuthStore = create((set) => ({
           authStatus: "error",
           isInitialized: true,
           isLoading: false,
-          authError: "Unable to verify authentication. Please try again.",
+          authError:
+            "Unable to verify authentication. Please try again.",
         });
       }
     }
   },
 
-  // Clear authentication information.
   clearAuth: () =>
     set({
       user: null,
@@ -147,7 +145,7 @@ const useAuthStore = create((set) => ({
 
   setLoading: (isLoading) => set({ isLoading }),
 
-
+  // Clear local authentication state only after successful server logout.
   logout: async () => {
     try {
       await api.post("/auth/logout");
@@ -171,7 +169,6 @@ const useAuthStore = create((set) => ({
       throw error;
     }
   },
-
 }));
 
 export default useAuthStore;

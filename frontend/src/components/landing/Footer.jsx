@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import logo from "../assets/Teal AI Chat Bubble Emblem.png";
+import logo from "../../assets/Teal AI Chat Bubble Emblem.png";
 const colors = {
   text: "#1C1C1C",
   muted: "#737373",

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { gsap, useGSAP } from "../animations/gsapConfig";
+import { gsap, useGSAP } from "../../animations/gsapConfig";
 const arrowButton = {
   width: "46px",
   height: "46px",

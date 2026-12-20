@@ -1,3 +1,4 @@
+
 import jwt from "jsonwebtoken";
 import prisma from "../config/prisma.js";
 
@@ -13,7 +14,7 @@ const authenticateToken = async (req, res, next) => {
 
   let decoded;
 
-  // 1. Verify JWT
+  // 1. Verify JWT.
   try {
     decoded = jwt.verify(token, process.env.JWT_SECRET);
 
@@ -35,18 +36,22 @@ const authenticateToken = async (req, res, next) => {
   }
 
   try {
-    // 2. Fetch the latest account and company status from PostgreSQL
+    // 2. Fetch the latest user and company information.
     const user = await prisma.userAccount.findUnique({
       where: {
         userAccountId: BigInt(decoded.userAccountId),
       },
       select: {
         userAccountId: true,
+        fullName: true,
+        email: true,
         role: true,
         companyId: true,
         status: true,
         company: {
           select: {
+            companyId: true,
+            companyName: true,
             registrationStatus: true,
             status: true,
           },
@@ -54,7 +59,7 @@ const authenticateToken = async (req, res, next) => {
       },
     });
 
-    // 3. Check whether the account still exists
+    // 3. Check whether the account exists.
     if (!user) {
       return res.status(401).json({
         success: false,
@@ -62,7 +67,7 @@ const authenticateToken = async (req, res, next) => {
       });
     }
 
-    // 4. Check current user account status
+    // 4. Check the current user account status.
     if (user.status !== "ACTIVE") {
       return res.status(403).json({
         success: false,
@@ -70,18 +75,21 @@ const authenticateToken = async (req, res, next) => {
       });
     }
 
-    // 5. Super Admin does not belong to a company
+    // 5. Super Admin does not belong to a company.
     if (user.role === "SUPER_ADMIN") {
       req.user = {
         userAccountId: user.userAccountId.toString(),
+        fullName: user.fullName,
+        email: user.email,
         role: user.role,
         companyId: null,
+        company: null,
       };
 
       return next();
     }
 
-    // 6. Company users must belong to an existing company
+    // 6. Company users must belong to an existing company.
     if (!user.companyId || !user.company) {
       return res.status(403).json({
         success: false,
@@ -89,7 +97,7 @@ const authenticateToken = async (req, res, next) => {
       });
     }
 
-    // 7. Check company registration status
+    // 7. Check company registration status.
     if (user.company.registrationStatus !== "APPROVED") {
       return res.status(403).json({
         success: false,
@@ -97,7 +105,7 @@ const authenticateToken = async (req, res, next) => {
       });
     }
 
-    // 8. Check company account status
+    // 8. Check company account status.
     if (user.company.status !== "ACTIVE") {
       return res.status(403).json({
         success: false,
@@ -105,16 +113,22 @@ const authenticateToken = async (req, res, next) => {
       });
     }
 
-    // 9. Attach verified database information to the request
+    // 9. Attach verified user and company information.
     req.user = {
       userAccountId: user.userAccountId.toString(),
+      fullName: user.fullName,
+      email: user.email,
       role: user.role,
       companyId: user.companyId.toString(),
+      company: {
+        companyId: user.company.companyId.toString(),
+        companyName: user.company.companyName,
+      },
     };
 
-    next();
+    return next();
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 

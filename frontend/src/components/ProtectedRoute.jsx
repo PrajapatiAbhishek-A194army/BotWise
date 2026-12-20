@@ -5,10 +5,9 @@ import useAuthStore from "../store/authStore";
 function ProtectedRoute({ children }) {
   const authStatus = useAuthStore((state) => state.authStatus);
   const isInitialized = useAuthStore((state) => state.isInitialized);
+  const isLoading = useAuthStore((state) => state.isLoading);
   const authError = useAuthStore((state) => state.authError);
-  const initializeAuth = useAuthStore(
-    (state) => state.initializeAuth
-  );
+  const initializeAuth = useAuthStore((state) => state.initializeAuth);
 
   if (!isInitialized || authStatus === "checking") {
     return (
@@ -23,8 +22,11 @@ function ProtectedRoute({ children }) {
       <div style={{ padding: "50px", textAlign: "center" }}>
         <p>{authError || "Unable to verify your session."}</p>
 
-        <button onClick={initializeAuth}>
-          Try again
+        <button
+          onClick={initializeAuth}
+          disabled={isLoading}
+        >
+          {isLoading ? "Checking..." : "Try again"}
         </button>
       </div>
     );

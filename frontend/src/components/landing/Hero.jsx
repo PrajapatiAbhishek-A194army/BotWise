@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
-import { gsap, useGSAP } from "../animations/gsapConfig";
+import { gsap, useGSAP } from "../../animations/gsapConfig";
 
-import { fadeUp, staggerContainer } from "../animations/animationConfig";
+import { fadeUp, staggerContainer } from "../../animations/animationConfig";
 const colors = {
   green: "#3ECF8E",
   primary: "#0E7E4E",

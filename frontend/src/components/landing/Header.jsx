@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import useAuthStore from "../store/authStore";
 import { AnimatePresence, motion } from "motion/react";
-import botwiseLogo from "../assets/Teal AI Chat Bubble Emblem.png";
+import useAuthStore from "../../store/authStore";
+import botwiseLogo from "../../assets/Teal AI Chat Bubble Emblem.png";
 
 const colors = {
   text: "#1C1C1C",
@@ -186,7 +186,7 @@ export default function Header() {
   };
 
   const renderNavLinks = () =>
-    navLinks.map((link, index) => (
+    navLinks.map((link) => (
       <motion.a
         key={link.label}
         href={link.href}
