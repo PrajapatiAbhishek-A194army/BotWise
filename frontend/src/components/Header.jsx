@@ -1,5 +1,6 @@
-
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import useAuthStore from "../store/authStore";
 import { AnimatePresence, motion } from "motion/react";
 import botwiseLogo from "../assets/Teal AI Chat Bubble Emblem.png";
 
@@ -20,9 +21,14 @@ const navLinks = [
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(
-    () => window.innerWidth <= 760
-  );
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 760);
+
+  const authStatus = useAuthStore((state) => state.authStatus);
+  const isInitialized = useAuthStore((state) => state.isInitialized);
+
+  const isAuthenticated = isInitialized && authStatus === "authenticated";
+
+  const isGuest = isInitialized && authStatus === "unauthenticated";
 
   // Responsive breakpoint
   useEffect(() => {
@@ -205,38 +211,61 @@ export default function Header() {
           aria-label="BotWise home"
           onClick={() => setMenuOpen(false)}
         >
-          <img
-            src={botwiseLogo}
-            alt=""
-            style={styles.logoImage}
-          />
-          <span>BotWise</span>
+          <img src={botwiseLogo} alt="" style={styles.logoImage} />
+          <span>
+            Bot<span style={{ color: colors.green }}>Wise</span>
+          </span>
         </a>
 
         {/* Desktop Navigation */}
         {!isMobile && (
           <>
-            <nav
-              style={styles.nav}
-              aria-label="Main navigation"
-            >
+            <nav style={styles.nav} aria-label="Main navigation">
               {renderNavLinks()}
             </nav>
 
             <div style={styles.actions}>
-              <a href="/login" style={styles.login}>
-                Log in
-              </a>
+              {isAuthenticated && (
+                <motion.div
+                  whileHover={{ backgroundColor: "#09643D" }}
+                  whileTap={{ scale: 0.97 }}
+                  style={styles.cta}
+                >
+                  <Link
+                    to="/dashboard"
+                    style={{
+                      color: colors.white,
+                      textDecoration: "none",
+                    }}
+                  >
+                    Dashboard →
+                  </Link>
+                </motion.div>
+              )}
 
-              <motion.a
-                href="/company/register"
-                style={styles.cta}
-                whileHover={{ backgroundColor: "#09643D" }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ duration: 0.2 }}
-              >
-                Get started <span style={{ marginLeft: "7px" }}>→</span>
-              </motion.a>
+              {isGuest && (
+                <>
+                  <Link to="/company/login" style={styles.login}>
+                    Log in
+                  </Link>
+
+                  <motion.div
+                    whileHover={{ backgroundColor: "#09643D" }}
+                    whileTap={{ scale: 0.97 }}
+                    style={styles.cta}
+                  >
+                    <Link
+                      to="/company/register"
+                      style={{
+                        color: colors.white,
+                        textDecoration: "none",
+                      }}
+                    >
+                      Get started <span style={{ marginLeft: "7px" }}>→</span>
+                    </Link>
+                  </motion.div>
+                </>
+              )}
             </div>
           </>
         )}
@@ -263,11 +292,7 @@ export default function Header() {
             >
               <motion.path
                 d="M4 7H20"
-                animate={
-                  menuOpen
-                    ? { d: "M6 6L18 18" }
-                    : { d: "M4 7H20" }
-                }
+                animate={menuOpen ? { d: "M6 6L18 18" } : { d: "M4 7H20" }}
                 transition={{ duration: 0.2 }}
               />
 
@@ -282,11 +307,7 @@ export default function Header() {
 
               <motion.path
                 d="M4 17H20"
-                animate={
-                  menuOpen
-                    ? { d: "M6 18L18 6" }
-                    : { d: "M4 17H20" }
-                }
+                animate={menuOpen ? { d: "M6 18L18 6" } : { d: "M4 17H20" }}
                 transition={{ duration: 0.2 }}
               />
             </svg>
@@ -331,22 +352,41 @@ export default function Header() {
                   gap: "17px",
                 }}
               >
-                <a
-                  href="/login"
-                  style={styles.login}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  Log in
-                </a>
+                {isAuthenticated && (
+                  <Link
+                    to="/dashboard"
+                    style={{
+                      ...styles.cta,
+                      textAlign: "center",
+                    }}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    Dashboard →
+                  </Link>
+                )}
 
-                <motion.a
-                  href="/company/register"
-                  style={styles.cta}
-                  whileTap={{ scale: 0.97 }}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  Get started →
-                </motion.a>
+                {isGuest && (
+                  <>
+                    <Link
+                      to="/company/login"
+                      style={styles.login}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      Log in
+                    </Link>
+
+                    <Link
+                      to="/company/register"
+                      style={{
+                        ...styles.cta,
+                        textAlign: "center",
+                      }}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      Get started →
+                    </Link>
+                  </>
+                )}
               </div>
             </motion.nav>
           )}

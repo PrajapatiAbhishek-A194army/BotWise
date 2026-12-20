@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import logo from "../assets/Teal AI Chat Bubble Emblem.png";
-
+const colors = {
+  text: "#1C1C1C",
+  muted: "#737373",
+  green: "#0E7E4E",
+  border: "#E5E7EB",
+  white: "#FFFFFF",
+};
 const footerLinks = {
   Product: [
     { label: "Features", href: "#features" },
@@ -124,7 +130,7 @@ function Footer() {
                   letterSpacing: "-0.8px",
                 }}
               >
-                BotWise
+                Bot<span style={{ color: colors.green }}>Wise</span>
               </span>
             </a>
 

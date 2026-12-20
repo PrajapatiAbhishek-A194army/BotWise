@@ -104,7 +104,7 @@ enum UnansweredQuestionStatus {
 // -----------------------------------------------------
 
 model Company {
-  companyId          BigInt             @id @map("company_id") @db.BigInt
+  companyId BigInt @id @default(autoincrement()) @map("company_id") @db.BigInt
   companyName        String             @map("company_name") @db.VarChar(100)
   address            String             @db.VarChar(200)
   website            String?            @db.VarChar(150)
@@ -128,7 +128,7 @@ model Company {
 // -----------------------------------------------------
 
 model UserAccount {
-  userAccountId BigInt     @id @map("user_account_id") @db.BigInt
+  userAccountId BigInt @id @default(autoincrement()) @map("user_account_id") @db.BigInt
   companyId     BigInt?    @map("company_id") @db.BigInt
   fullName      String     @map("full_name") @db.VarChar(100)
   email         String?    @unique @db.VarChar(254)
