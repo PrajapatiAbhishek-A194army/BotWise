@@ -98,7 +98,7 @@ enum UnansweredQuestionStatus {
   ASSIGNED @map("Assigned")
   RESOLVED @map("Resolved")
 }
-
+id
 // -----------------------------------------------------
 // 1. COMPANY TABLE
 // -----------------------------------------------------
@@ -131,7 +131,7 @@ model UserAccount {
   userAccountId BigInt @id @default(autoincrement()) @map("user_account_id") @db.BigInt
   companyId     BigInt?    @map("company_id") @db.BigInt
   fullName      String     @map("full_name") @db.VarChar(100)
-  email         String?    @unique @db.VarChar(254)
+  email         String    @unique @db.VarChar(254)
   password      String     @db.VarChar(255)
   role          UserRole
   status        UserStatus

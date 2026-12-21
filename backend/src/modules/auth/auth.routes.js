@@ -12,23 +12,24 @@ import { authLoginSchema } from "./auth.schema.js";
 import validate from "../../middlewares/validate.middleware.js";
 import authenticateToken from "../../middlewares/authenticate.middleware.js";
 
+// Creates the Express router for authentication-related endpoints.
 const router = express.Router();
 
-// Common login endpoint for all account roles.
+// Handles login for Super Admins, Company Admins, and Employees after validating input.
 router.post(
   "/login",
   validate(authLoginSchema),
   loginController
 );
 
-// Return the authenticated user's current database information.
+// Returns the authenticated user's latest account and company details from the database.
 router.get(
   "/me",
   authenticateToken,
   getCurrentUserController
 );
 
-// Clear the authentication cookie.
+// Clears the HTTP-only authentication cookie to log the user out.
 router.post("/logout", logoutController);
 
 export default router;

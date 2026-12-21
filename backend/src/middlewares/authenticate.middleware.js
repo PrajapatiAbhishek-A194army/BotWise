@@ -2,9 +2,13 @@
 import jwt from "jsonwebtoken";
 import prisma from "../config/prisma.js";
 
+// Verifies the JWT cookie, loads the latest user/company state, and attaches req.user.
+// Parameters: req - Express request, res - Express response, next - Next middleware callback.
 const authenticateToken = async (req, res, next) => {
+  // Stores the JWT read from the HTTP-only authentication cookie.
   const token = req.cookies?.botwise_token;
 
+  // Rejects the request when no authentication cookie is present.
   if (!token) {
     return res.status(401).json({
       success: false,
@@ -12,12 +16,14 @@ const authenticateToken = async (req, res, next) => {
     });
   }
 
+  // Stores the decoded payload returned after verifying the JWT signature.
   let decoded;
 
-  // 1. Verify JWT.
+  // 1. Verify the JWT signature and validate its required userAccountId claim.
   try {
     decoded = jwt.verify(token, process.env.JWT_SECRET);
 
+    // Rejects malformed payloads or non-numeric user IDs before querying BigInt in Postgres.
     if (
       typeof decoded === "string" ||
       !decoded.userAccountId ||
@@ -36,7 +42,7 @@ const authenticateToken = async (req, res, next) => {
   }
 
   try {
-    // 2. Fetch the latest user and company information.
+    // 2. Fetch the latest user and company record so role/status changes take effect immediately.
     const user = await prisma.userAccount.findUnique({
       where: {
         userAccountId: BigInt(decoded.userAccountId),
@@ -59,7 +65,7 @@ const authenticateToken = async (req, res, next) => {
       },
     });
 
-    // 3. Check whether the account exists.
+    // 3. Rejects tokens whose user account no longer exists in the database.
     if (!user) {
       return res.status(401).json({
         success: false,
@@ -67,7 +73,7 @@ const authenticateToken = async (req, res, next) => {
       });
     }
 
-    // 4. Check the current user account status.
+    // 4. Blocks inactive or suspended accounts even if their JWT is still valid.
     if (user.status !== "ACTIVE") {
       return res.status(403).json({
         success: false,
@@ -75,7 +81,7 @@ const authenticateToken = async (req, res, next) => {
       });
     }
 
-    // 5. Super Admin does not belong to a company.
+    // 5. Attaches Super Admin context with null company fields since they manage all tenants.
     if (user.role === "SUPER_ADMIN") {
       req.user = {
         userAccountId: user.userAccountId.toString(),
@@ -89,7 +95,7 @@ const authenticateToken = async (req, res, next) => {
       return next();
     }
 
-    // 6. Company users must belong to an existing company.
+    // 6. Ensures company users are still linked to an existing company record.
     if (!user.companyId || !user.company) {
       return res.status(403).json({
         success: false,
@@ -97,7 +103,7 @@ const authenticateToken = async (req, res, next) => {
       });
     }
 
-    // 7. Check company registration status.
+    // 7. Allows access only when the user's company registration has been approved.
     if (user.company.registrationStatus !== "APPROVED") {
       return res.status(403).json({
         success: false,
@@ -105,7 +111,7 @@ const authenticateToken = async (req, res, next) => {
       });
     }
 
-    // 8. Check company account status.
+    // 8. Blocks users whose company has been deactivated or suspended.
     if (user.company.status !== "ACTIVE") {
       return res.status(403).json({
         success: false,
@@ -113,7 +119,7 @@ const authenticateToken = async (req, res, next) => {
       });
     }
 
-    // 9. Attach verified user and company information.
+    // 9. Attaches verified user and company details (with stringified BigInt IDs) to req.user.
     req.user = {
       userAccountId: user.userAccountId.toString(),
       fullName: user.fullName,
@@ -128,6 +134,7 @@ const authenticateToken = async (req, res, next) => {
 
     return next();
   } catch (error) {
+    // Forwards unexpected database or runtime errors to the centralized error middleware.
     return next(error);
   }
 };

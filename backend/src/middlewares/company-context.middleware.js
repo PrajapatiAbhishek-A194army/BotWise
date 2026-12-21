@@ -1,6 +1,8 @@
 
+// Ensures a valid company account context exists and attaches req.companyId as a BigInt.
+// Parameters: req - Express request, res - Express response, next - Next middleware callback.
 const requireCompanyContext = (req, res, next) => {
-  // Authentication must happen first.
+  // Ensures authentication ran before verifying the company context.
   if (!req.user) {
     return res.status(401).json({
       success: false,
@@ -8,7 +10,7 @@ const requireCompanyContext = (req, res, next) => {
     });
   }
 
-  // Super Admin is not restricted to one company.
+  // Blocks Super Admins from company-scoped endpoints that require a single tenant ID.
   if (req.user.role === "SUPER_ADMIN") {
     return res.status(403).json({
       success: false,
@@ -16,7 +18,7 @@ const requireCompanyContext = (req, res, next) => {
     });
   }
 
-  // Company Admin and Employee must have a valid company ID.
+  // Validates that companyId is present and strictly numeric before converting to BigInt.
   if (
     !req.user.companyId ||
     !/^\d+$/.test(req.user.companyId)
@@ -27,6 +29,7 @@ const requireCompanyContext = (req, res, next) => {
     });
   }
 
+  // Attaches the verified company ID as a BigInt for direct use in Prisma queries.
   req.companyId = BigInt(req.user.companyId);
 
   next();

@@ -1,24 +1,27 @@
 
+// Converts thrown errors (including Prisma errors) into consistent JSON API responses.
+// Parameters: err - Thrown error, req - Express request, res - Express response, next - Next callback.
 const errorMiddleware = (err, req, res, next) => {
   console.error("API Error:", err);
 
-  // Default error status and message.
+  // Stores the HTTP status code to send, defaulting to 500 for unexpected errors.
   let statusCode = err.statusCode || 500;
+  // Stores the client-facing error message, defaulting to a generic server error.
   let message = err.message || "Internal server error.";
 
-  // Handle Prisma duplicate-record errors.
+  // Maps Prisma unique-constraint violations to HTTP 409 Conflict.
   if (err.code === "P2002") {
     statusCode = 409;
     message = "A record with this information already exists.";
   }
 
-  // Handle Prisma record-not-found errors.
+  // Maps Prisma missing-record errors to HTTP 404 Not Found.
   if (err.code === "P2025") {
     statusCode = 404;
     message = "The requested record was not found.";
   }
 
-  // Do not expose internal server details in production.
+  // Hides internal server error details from clients in production environments.
   if (statusCode >= 500 && process.env.NODE_ENV === "production") {
     message = "Something went wrong. Please try again later.";
   }

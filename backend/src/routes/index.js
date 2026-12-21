@@ -5,17 +5,19 @@ import prisma from "../config/prisma.js";
 import authRoutes from "../modules/auth/auth.routes.js";
 import companyRoutes from "../modules/company/company.routes.js";
 
+// Creates the main Express router that groups all API feature routes.
 const router = Router();
 
-// Authentication routes
+// Mounts authentication endpoints (login, current user, logout) under /api/auth.
 router.use("/auth", authRoutes);
 
-// Company routes
+// Mounts company endpoints (registration, etc.) under /api/companies.
 router.use("/companies", companyRoutes);
 
-// Health check
+// Checks whether both the API server and PostgreSQL database are reachable.
 router.get("/health", async (req, res) => {
   try {
+    // Executes a lightweight query to confirm PostgreSQL is responding.
     await prisma.$queryRaw`SELECT 1`;
 
     return res.status(200).json({
