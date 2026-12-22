@@ -1,17 +1,6 @@
 
 import { z } from "zod";
 
-// Converts empty strings to undefined so an optional website URL passes validation when omitted.
-const optionalWebsite = z.preprocess(
-  (value) => (value === "" ? undefined : value),
-  z
-    .string()
-    .trim()
-    .max(150, "Website must not exceed 150 characters.")
-    .url("Please enter a valid website URL.")
-    .optional()
-);
-
 // Converts empty strings to undefined and validates optional phone number characters and length.
 const optionalPhone = z.preprocess(
   (value) => (value === "" ? undefined : value),
@@ -43,7 +32,11 @@ export const companyRegistrationSchema = z.object({
     .max(200, "Address must not exceed 200 characters."),
 
   // Validates the optional company website URL.
-  website: optionalWebsite,
+  website: z
+    .string()
+    .trim()
+    .max(150, "Website must not exceed 150 characters.")
+    .url("Please enter a valid website URL."),
 
   // Requires a valid, lowercased company contact email.
   contactEmail: z

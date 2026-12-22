@@ -7,9 +7,8 @@ import Login from "./pages/Login";
 import HomePage from "./pages/LandingPage";
 import Dashboard from "./pages/Dashboard";
 
-import ProtectedRoute from "./components/ProtectedRoute";
 import useAuthStore from "./store/authStore";
-import GuestRoute from "./components/GuestRoute";
+import AuthRoute from "./components/AuthRoute";
 
 function App() {
   const initializeAuth = useAuthStore((state) => state.initializeAuth);
@@ -30,27 +29,27 @@ function App() {
         <Route
           path="/company/register"
           element={
-            <GuestRoute>
+            <AuthRoute access="guest">
               <CompanyRegister />
-            </GuestRoute>
+            </AuthRoute>
           }
         />
 
         <Route
           path="/company/login"
           element={
-            <GuestRoute>
+            <AuthRoute access="guest">
               <Login />
-            </GuestRoute>
+            </AuthRoute>
           }
         />
 
         <Route
           path="/dashboard"
           element={
-            <ProtectedRoute>
+            <AuthRoute access="private">
               <Dashboard />
-            </ProtectedRoute>
+            </AuthRoute>
           }
         />
 

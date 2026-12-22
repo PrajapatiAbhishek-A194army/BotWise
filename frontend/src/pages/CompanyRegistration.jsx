@@ -164,6 +164,10 @@ function CompanyRegistration() {
         "Enter a valid URL starting with https:// or http://.";
     }
 
+    if (!form.website.trim()) {
+      nextErrors.website = "Enter the company's website url ";
+    }
+
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
@@ -653,6 +657,7 @@ function CompanyRegistration() {
                       placeholder="https://www.company.com"
                       maxLength={150}
                       error={errors.website}
+                      required={true}
                     />
                   </div>
                 </div>
