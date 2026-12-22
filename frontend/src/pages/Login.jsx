@@ -316,7 +316,7 @@ function Login() {
                   onBlur={(e) => {
                     e.currentTarget.style.borderColor = errors.email
                       ? colors.error
-                      : colors.border;  
+                      : colors.border;
                   }}
                 />
 
