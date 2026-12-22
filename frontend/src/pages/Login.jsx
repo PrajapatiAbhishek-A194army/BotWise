@@ -398,40 +398,17 @@ function Login() {
                 )}
               </div>
 
-              {/* Remember me and forgot password */}
+              {/*forgot password */}
               <div
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  justifyContent: "space-between",
+                  justifyContent: "flex-end",
                   flexWrap: "wrap",
                   gap: "12px",
                   marginBottom: "24px",
                 }}
               >
-                <label
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    color: "#59645D",
-                    fontSize: "12px",
-                    cursor: "pointer",
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    style={{
-                      accentColor: colors.green,
-                      width: "14px",
-                      height: "14px",
-                      cursor: "pointer",
-                    }}
-                  />
-                  Remember me
-                </label>
 
                 <button
                   type="button"
