@@ -162,7 +162,7 @@ function Testimonials() {
               fontWeight: 700,
               letterSpacing: "1.5px",
               textTransform: "uppercase",
-              fontFamily: "Inter, sans-serif",
+              fontFamily: "'Inter Variable', sans-serif",
             }}
           >
             Customer stories
@@ -170,7 +170,7 @@ function Testimonials() {
 
           <h2
             style={{
-              fontFamily: "Manrope, sans-serif",
+              fontFamily: "'Manrope Variable', sans-serif",
               fontWeight: 700,
               lineHeight: 1.2,
               margin: "16px 0",
@@ -185,7 +185,7 @@ function Testimonials() {
 
           <p
             style={{
-              fontFamily: "Inter, sans-serif",
+              fontFamily: "'Inter Variable', sans-serif",
               fontSize: isMobile ? "14px" : "16px",
               lineHeight: 1.7,
               color: "#737373",
@@ -296,7 +296,7 @@ function Testimonials() {
               <p
                 style={{
                   color: "#525252",
-                  fontFamily: "Inter, sans-serif",
+                  fontFamily: "'Inter Variable', sans-serif",
                   fontSize: isMobile ? "14px" : isTablet ? "15px" : "17px",
                   lineHeight: isMobile ? 1.75 : 1.8,
                   overflowWrap: "anywhere",
@@ -326,7 +326,7 @@ function Testimonials() {
                     color: "#16845B",
                     display: "grid",
                     placeItems: "center",
-                    fontFamily: "Inter, sans-serif",
+                    fontFamily: "'Manrope Variable', sans-serif",
                     fontWeight: 700,
                   }}
                 >
@@ -336,7 +336,7 @@ function Testimonials() {
                 <div style={{ minWidth: 0 }}>
                   <h3
                     style={{
-                      fontFamily: "Manrope, sans-serif",
+                      fontFamily: "'Manrope Variable', sans-serif",
                       fontSize: "15px",
                       fontWeight: 700,
                       margin: 0,
@@ -347,7 +347,7 @@ function Testimonials() {
 
                   <p
                     style={{
-                      fontFamily: "Inter, sans-serif",
+                      fontFamily: "'Inter Variable', sans-serif",
                       fontSize: isMobile ? "11px" : "13px",
                       lineHeight: 1.6,
                       overflowWrap: "anywhere",

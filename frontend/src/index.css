@@ -58,3 +58,95 @@ a {
 #root {
   min-height: 100vh;
 }
+
+
+/* BotWise dashboard responsive layout */
+
+
+/* =========================================
+   BotWise dashboard responsive navigation
+========================================= */
+
+.botwise-desktop-sidebar {
+  display: block;
+  flex-shrink: 0;
+}
+
+.botwise-mobile-sidebar-trigger {
+  display: none;
+}
+
+.botwise-mobile-sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  background: rgba(20, 25, 22, 0.35);
+}
+
+.botwise-mobile-sidebar-panel {
+  width: 260px;
+  max-width: 85vw;
+  height: 100%;
+  background: #ffffff;
+  box-shadow: 8px 0 30px rgba(0, 0, 0, 0.10);
+  overflow: visible;
+}
+
+.botwise-mobile-sidebar-panel > aside {
+  position: relative !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  height: 100% !important;
+}
+
+@media (max-width: 768px) {
+  .botwise-desktop-sidebar {
+    display: none;
+  }
+
+  .botwise-mobile-sidebar-trigger {
+    position: fixed;
+    top: 13px;
+    left: 13px;
+    z-index: 1050;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #E3E9E5;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #171D19;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  }
+
+  .botwise-dashboard-main {
+    width: 100%;
+    padding-top: 64px;
+  }
+}
+
+
+/* Compact dashboard sidebar navigation */
+.botwise-sidebar-navigation {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.botwise-sidebar-navigation::-webkit-scrollbar {
+  display: none;
+}
+
+/* Subtle hover state for sidebar buttons */
+.botwise-sidebar-navigation a:hover {
+  background-color: #F5F8F6;
+}
+
+/* Keep active navigation background intact */
+.botwise-sidebar-navigation a[aria-current="page"] {
+  background-color: #EAF5EE;
+  color: #087443;
+}

@@ -1,202 +1,139 @@
 
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import useAuthStore from "../store/authStore";
+import DashboardLayout from "../components/dashboard/DashboardLayout";
 
 const colors = {
-  background: "#F7F9F8",
-  surface: "#FFFFFF",
   text: "#171D19",
   muted: "#737D76",
+  white: "#FFFFFF",
   border: "#E3E9E5",
   green: "#087443",
-  error: "#C43D3D",
+  lightGreen: "#EAF5EE",
 };
 
 function Dashboard() {
-  const navigate = useNavigate();
-
-  const user = useAuthStore((state) => state.user);
-  const company = useAuthStore((state) => state.company);
-  const logout = useAuthStore((state) => state.logout);
-
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [error, setError] = useState("");
-
-  const handleLogout = async () => {
-    setIsLoggingOut(true);
-    setError("");
-
-    try {
-      await logout();
-      navigate("/company/login", { replace: true });
-    } catch {
-      setError("Unable to log out. Please try again.");
-      setIsLoggingOut(false);
-    }
-  };
-
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: colors.background,
-        color: colors.text,
-        fontFamily: "'Inter Variable', sans-serif",
-      }}
-    >
-      <header
+    <DashboardLayout>
+      <div
         style={{
-          height: "70px",
-          background: colors.surface,
-          borderBottom: `1px solid ${colors.border}`,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "0 5%",
-        }}
-      >
-        <strong
-          style={{
-            fontFamily: "'Manrope Variable', sans-serif",
-            fontSize: "21px",
-          }}
-        >
-          Bot<span style={{ color: colors.green }}>Wise</span>
-        </strong>
-
-        <button
-          onClick={handleLogout}
-          disabled={isLoggingOut}
-          style={{
-            border: `1px solid ${colors.border}`,
-            borderRadius: "7px",
-            padding: "10px 16px",
-            background: "#FFFFFF",
-            color: colors.text,
-            cursor: isLoggingOut ? "not-allowed" : "pointer",
-            opacity: isLoggingOut ? 0.6 : 1,
-          }}
-        >
-          {isLoggingOut ? "Logging out..." : "Log out"}
-        </button>
-      </header>
-
-      <main
-        style={{
-          maxWidth: "1100px",
+          maxWidth: 1440,
           margin: "0 auto",
-          padding: "55px 24px",
+          padding: "36px 32px",
+          boxSizing: "border-box",
         }}
       >
-        <p
-          style={{
-            color: colors.green,
-            fontSize: "12px",
-            fontWeight: 700,
-            letterSpacing: "1px",
-          }}
-        >
-          BOTWISE WORKSPACE
-        </p>
+        {/* Dashboard heading */}
+        <div style={{ marginBottom: 30 }}>
+          <h1
+            style={{
+              margin: 0,
+              color: colors.text,
+              fontFamily: "'Manrope Variable', sans-serif",
+              fontSize: 28,
+              fontWeight: 750,
+              letterSpacing: "-0.8px",
+            }}
+          >
+            Overview
+          </h1>
 
-        <h1
-          style={{
-            fontFamily: "'Manrope Variable', sans-serif",
-            fontSize: "32px",
-            margin: "10px 0",
-          }}
-        >
-          Welcome to your dashboard
-        </h1>
-
-        <p style={{ color: colors.muted, lineHeight: 1.7 }}>
-          Your authentication is working. This is a sample dashboard
-          for testing your BotWise application.
-        </p>
-
-        {error && (
-          <p role="alert" style={{ color: colors.error }}>
-            {error}
+          <p
+            style={{
+              margin: "8px 0 0",
+              color: colors.muted,
+              fontSize: 14,
+            }}
+          >
+            Welcome to your BotWise workspace.
           </p>
-        )}
+        </div>
 
+        {/* Overview cards - temporary placeholders */}
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
-            gap: "18px",
-            marginTop: "32px",
+            gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+            gap: 18,
           }}
         >
           {[
-            {
-              label: "Full name",
-              value: user?.fullName || "Not provided by /auth/me",
-            },
-            {
-              label: "Email",
-              value: user?.email || "Not provided by /auth/me",
-            },
-            {
-              label: "User role",
-              value: user?.role || "Unknown",
-            },
-            {
-              label: "Account ID",
-              value: user?.userAccountId || "Unknown",
-            },
-            {
-              label: "Company",
-              value: company?.companyName || "Not available",
-            },
-            {
-              label: "Company ID",
-              value: user?.companyId || "Not associated",
-            },
+            { title: "Total AI Agents", value: "—" },
+            { title: "Total Conversations", value: "—" },
+            { title: "Knowledge Sources", value: "—" },
+            { title: "Team Members", value: "—" },
           ].map((item) => (
             <div
-              key={item.label}
+              key={item.title}
               style={{
-                background: colors.surface,
+                padding: 22,
                 border: `1px solid ${colors.border}`,
-                borderRadius: "10px",
-                padding: "22px",
+                borderRadius: 12,
+                background: colors.white,
               }}
             >
               <p
                 style={{
+                  margin: 0,
                   color: colors.muted,
-                  fontSize: "12px",
-                  margin: "0 0 10px",
+                  fontSize: 13,
                 }}
               >
-                {item.label}
+                {item.title}
               </p>
 
-              <strong style={{ fontSize: "15px", overflowWrap: "anywhere" }}>
+              <h2
+                style={{
+                  margin: "15px 0 0",
+                  color: colors.text,
+                  fontFamily: "'Manrope Variable', sans-serif",
+                  fontSize: 27,
+                  fontWeight: 700,
+                }}
+              >
                 {item.value}
-              </strong>
+              </h2>
             </div>
           ))}
         </div>
 
-        <div
+        {/* Main overview content placeholder */}
+        <section
           style={{
-            marginTop: "25px",
-            padding: "18px 20px",
-            background: "#EAF5EE",
-            borderRadius: "9px",
-            color: colors.green,
-            fontSize: "13px",
-            lineHeight: 1.7,
+            minHeight: 300,
+            marginTop: 22,
+            padding: 25,
+            border: `1px solid ${colors.border}`,
+            borderRadius: 12,
+            background: colors.white,
           }}
         >
-          Authentication successful. Only authenticated users can
-          access this page.
-        </div>
-      </main>
-    </div>
+          <h2
+            style={{
+              margin: 0,
+              color: colors.text,
+              fontFamily: "'Manrope Variable', sans-serif",
+              fontSize: 18,
+              fontWeight: 700,
+            }}
+          >
+            Workspace activity
+          </h2>
+
+          <div
+            style={{
+              minHeight: 230,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              textAlign: "center",
+              color: colors.muted,
+              fontSize: 14,
+            }}
+          >
+            Your workspace activity will appear here.
+          </div>
+        </section>
+      </div>
+    </DashboardLayout>
   );
 }
 

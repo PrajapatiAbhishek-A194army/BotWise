@@ -5,12 +5,14 @@ import prisma from "../config/prisma.js";
 import authRoutes from "../modules/auth/auth.routes.js";
 import companyRoutes from "../modules/company/company.routes.js";
 
+import passwordResetRoutes from "../modules/password-reset/password-reset.routes.js";
 // Creates the main Express router that groups all API feature routes.
 const router = Router();
 
 // Mounts authentication endpoints (login, current user, logout) under /api/auth.
 router.use("/auth", authRoutes);
 
+router.use("/auth", passwordResetRoutes);
 // Mounts company endpoints (registration, etc.) under /api/companies.
 router.use("/companies", companyRoutes);
 

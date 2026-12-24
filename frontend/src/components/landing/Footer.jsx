@@ -124,7 +124,7 @@ function Footer() {
 
               <span
                 style={{
-                  fontFamily: "Manrope, sans-serif",
+                  fontFamily: "'Manrope Variable', sans-serif",
                   fontSize: isMobile ? "21px" : "24px",
                   fontWeight: 800,
                   letterSpacing: "-0.8px",
@@ -137,7 +137,7 @@ function Footer() {
             <p
               style={{
                 color: "#A3A3A3",
-                fontFamily: "Inter, sans-serif",
+                fontFamily: "'Inter Variable', sans-serif",
                 fontSize: isMobile ? "13px" : "14px",
                 lineHeight: 1.9,
                 margin: "22px 0 0",
@@ -164,7 +164,7 @@ function Footer() {
             >
               <h3
                 style={{
-                  fontFamily: "Manrope, sans-serif",
+                  fontFamily: "'Manrope Variable', sans-serif",
                   fontSize: isMobile ? "14px" : "15px",
                   fontWeight: 700,
                   margin: "5px 0 22px",
@@ -186,7 +186,7 @@ function Footer() {
                     href={link.href}
                     style={{
                       color: "#A3A3A3",
-                      fontFamily: "Inter, sans-serif",
+                      fontFamily: "'Inter Variable', sans-serif",
                       fontSize: "14px",
                       textDecoration: "none",
                       transition: "color 0.2s ease",
@@ -217,7 +217,7 @@ function Footer() {
           >
             <h3
               style={{
-                fontFamily: "Manrope, sans-serif",
+                fontFamily: "'Manrope Variable', sans-serif",
                 fontSize: isMobile ? "12px" : "14px",
                 fontWeight: 700,
                 margin: "5px 0 22px",
@@ -229,7 +229,7 @@ function Footer() {
             <p
               style={{
                 color: "#A3A3A3",
-                fontFamily: "Inter, sans-serif",
+                fontFamily: "'Inter Variable', sans-serif",
                 fontSize: "14px",
                 lineHeight: 1.7,
                 margin: "0 0 20px",
@@ -256,7 +256,7 @@ function Footer() {
           <p
             style={{
               color: "#737373",
-              fontFamily: "Inter, sans-serif",
+              fontFamily: "'Inter Variable', sans-serif",
               fontSize: isMobile ? "11px" : "12px",
               margin: 0,
             }}
@@ -267,7 +267,7 @@ function Footer() {
           <p
             style={{
               color: "#737373",
-              fontFamily: "Inter, sans-serif",
+              fontFamily: "'Inter Variable', sans-serif",
               fontSize: "12px",
               margin: 0,
             }}

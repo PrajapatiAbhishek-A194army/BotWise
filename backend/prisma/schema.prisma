@@ -119,7 +119,6 @@ model Company {
   users                 UserAccount[]
   subscriptionPurchases SubscriptionPurchase[]
   chatbots              Chatbot[]
-
   @@map("company_tbl")
 }
 
@@ -142,6 +141,7 @@ model UserAccount {
   sentMessages      ConversationMessage[] @relation("EmployeeMessages")
   assignedQuestions UnansweredQuestion[]  @relation("AssignedEmployee")
 
+  passwordResets        PasswordReset[]
   @@map("user_account_tbl")
 }
 
@@ -373,3 +373,29 @@ model UnansweredQuestion {
 
   @@map("unanswered_question_tbl")
 }
+
+// extra tables 
+
+// this table for the forgot password functionality
+model PasswordReset {
+  passwordResetId BigInt    @id @default(autoincrement()) @map("password_reset_id") @db.BigInt
+  userAccountId   BigInt    @map("user_account_id") @db.BigInt
+
+  otpHash         String    @map("otp_hash") @db.VarChar(255)
+  expiresAt       DateTime  @map("expires_at") @db.Timestamp(6)
+  attempts        Int       @default(0)
+  lastSentAt      DateTime  @map("last_sent_at") @db.Timestamp(6)
+
+  verifiedAt      DateTime? @map("verified_at") @db.Timestamp(6)
+  resetTokenHash  String?   @map("reset_token_hash") @db.VarChar(255)
+  resetTokenExpiresAt DateTime? @map("reset_token_expires_at") @db.Timestamp(6)
+
+  consumedAt      DateTime? @map("consumed_at") @db.Timestamp(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+
+  user UserAccount @relation(fields: [userAccountId], references: [userAccountId], onDelete: Cascade)
+
+  @@index([userAccountId])
+  @@map("password_reset_tbl")
+}
+

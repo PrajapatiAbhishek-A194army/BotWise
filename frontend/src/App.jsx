@@ -10,6 +10,9 @@ import Dashboard from "./pages/Dashboard";
 import useAuthStore from "./store/authStore";
 import AuthRoute from "./components/AuthRoute";
 
+import ForgotPassword from "./pages/ForgotPassword";
+import VerifyResetOtp from "./pages/VerifyResetOtp";
+import ResetPassword from "./pages/ResetPassword";
 function App() {
   const initializeAuth = useAuthStore((state) => state.initializeAuth);
   const initializationStarted = useRef(false);
@@ -53,6 +56,32 @@ function App() {
           }
         />
 
+        <Route
+          path="/company/forgot-password"
+          element={
+            <AuthRoute access="guest">
+              <ForgotPassword />
+            </AuthRoute>
+          }
+        />
+
+        <Route
+          path="/company/verify-reset-otp"
+          element={
+            <AuthRoute access="guest">
+              <VerifyResetOtp />
+            </AuthRoute>
+          }
+        />
+
+        <Route
+          path="/company/reset-password"
+          element={
+            <AuthRoute access="guest">
+              <ResetPassword />
+            </AuthRoute>
+          }
+        />
         <Route path="*" element={<HomePage />} />
       </Routes>
     </MotionConfig>

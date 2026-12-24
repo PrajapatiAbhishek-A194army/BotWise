@@ -12,7 +12,8 @@ const app = express();
 // Allows the frontend origin to make credentialed cross-origin requests with cookies.
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: [process.env.CLIENT_URL || "http://localhost:5173",
+    "http://10.43.1.51:5173"],
     credentials: true,
   })
 );

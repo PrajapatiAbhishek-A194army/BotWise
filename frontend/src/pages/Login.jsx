@@ -409,14 +409,9 @@ function Login() {
                   marginBottom: "24px",
                 }}
               >
-
                 <button
                   type="button"
-                  onClick={() =>
-                    setNotice(
-                      "Password recovery will be available when the recovery flow is implemented.",
-                    )
-                  }
+                  onClick={() => navigate("/company/forgot-password")}
                   style={{
                     padding: 0,
                     border: "none",

@@ -526,6 +526,7 @@ function CompanyRegistration() {
                     color: step >= number ? "#FFFFFF" : colors.muted,
                     fontSize: "12px",
                     fontWeight: 700,
+                    fontFamily: "'Manrope Variable', sans-serif",
                   }}
                 >
                   {number}

@@ -5,7 +5,12 @@ const errorMiddleware = (err, req, res, next) => {
   console.error("API Error:", err);
 
   // Stores the HTTP status code to send, defaulting to 500 for unexpected errors.
-  let statusCode = err.statusCode || 500;
+  let statusCode =
+  Number.isInteger(err.statusCode) &&
+  err.statusCode >= 400 &&
+  err.statusCode <= 599
+    ? err.statusCode
+    : 500;
   // Stores the client-facing error message, defaulting to a generic server error.
   let message = err.message || "Internal server error.";
 

@@ -230,6 +230,7 @@ const styles = {
   },
 
   knowledgeHeading: {
+    fontFamily: "'Manrope Variable', sans-serif",
     fontSize: "11px",
     fontWeight: 600,
     marginBottom: "12px",
